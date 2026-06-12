@@ -1,0 +1,57 @@
+╔════════════════════════════════════════════════════════════╗
+║  FLOW STUDIO — Setup Guide                                  ║
+╚════════════════════════════════════════════════════════════╝
+
+ARCHITECTURE
+  • Render  = dashboard only (queues jobs)      RUN_JOBS=false
+  • Your PC = generates videos (real Chrome)    RUN_JOBS=true
+  Both share the same Supabase database.
+
+────────────────────────────────────────────────────────────
+PART A — RENDER (dashboard, one time)
+────────────────────────────────────────────────────────────
+1. Push this folder to your GitHub repo.
+2. Render → your web service → Environment, set:
+      RUN_JOBS=false
+      SUPABASE_URL=...
+      SUPABASE_SERVICE_KEY=...
+      GROQ_API_KEY=...
+      GROQ_MODEL=llama-3.3-70b-versatile
+      GOOGLE_CLIENT_ID=...
+      GOOGLE_CLIENT_SECRET=...
+      GOOGLE_REDIRECT_URI=https://YOUR-APP.onrender.com/api/oauth/google/callback
+   (Do NOT set PORT — Render injects it.)
+3. Deploy. Dashboard is live; it queues jobs to the database.
+
+────────────────────────────────────────────────────────────
+PART B — YOUR PC (generation)
+────────────────────────────────────────────────────────────
+1. Install Node 22 from nodejs.org (if not already).
+2. In this folder, open PowerShell:
+      npm ci
+      npx playwright install chromium
+   Verify Chromium installed:
+      dir "%LOCALAPPDATA%\ms-playwright\chromium-1148\chrome-win\chrome.exe"
+   (If "no space left on device": free up C: drive first,
+    then re-run the playwright install command.)
+3. Copy .env.example to .env and fill in your secrets.
+   Make sure: RUN_JOBS=true
+4. Start it:
+      node server.js
+   …or double-click run-pc.bat
+5. On the Render dashboard, click Generate (or let RSS run).
+   Within ~30s your PC opens a real Chrome window and generates,
+   composites the frame+outro, and uploads to YouTube/Drive.
+
+────────────────────────────────────────────────────────────
+RUN AUTOMATICALLY (optional — wake PC daily)
+────────────────────────────────────────────────────────────
+  Run setup-task.ps1 in PowerShell (Admin) to register a daily
+  task that wakes the PC, runs the worker, and sleeps again.
+
+────────────────────────────────────────────────────────────
+NOTES
+  • Reference image option has been removed from the UI.
+  • No per-run video limit (each client uses its own account).
+  • RSS auto-generates daily by category; calendar items too.
+  • Keep this PC awake/sleeping (not shut down) for scheduled runs.
